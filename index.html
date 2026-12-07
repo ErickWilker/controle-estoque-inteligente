@@ -102,7 +102,32 @@
         <option value="parado">Parado há +30 dias</option>
       </select>
       <button type="button" class="btn btn-neutro" id="btn-exportar">⬇️ Exportar CSV</button>
+      <button type="button" class="btn btn-neutro" id="btn-importar">⬆️ Importar planilha (CSV)</button>
+      <button type="button" class="btn btn-neutro" id="btn-modelo">📄 Baixar planilha modelo</button>
       <button type="button" class="btn btn-perigo" id="btn-apagar-exemplo">🗑️ Apagar dados de exemplo</button>
+    </div>
+    <input type="file" id="arquivo-importar" accept=".csv,text/csv" hidden>
+
+    <!-- PRÉVIA DA IMPORTAÇÃO -->
+    <div id="importar-preview" class="importar-preview" hidden>
+      <h3>📥 Importar planilha — confira antes de confirmar</h3>
+      <p id="importar-resumo" class="importar-resumo"></p>
+      <div class="importar-modos">
+        <label>
+          <input type="radio" name="importar-modo" id="modo-mesclar" value="mesclar" checked>
+          <span><strong>Mesclar</strong> — atualiza os produtos cujo código já existe e adiciona os novos. O restante da lista atual é mantido.</span>
+        </label>
+        <label>
+          <input type="radio" name="importar-modo" id="modo-substituir" value="substituir">
+          <span><strong>Substituir tudo</strong> — apaga a lista atual e deixa só os produtos da planilha importada.</span>
+        </label>
+      </div>
+      <div id="importar-erros" class="importar-erros" hidden></div>
+      <p class="importar-nota">As colunas “Valor em estoque (R$)” e “Status” da planilha são ignoradas — o app recalcula as duas sozinho.</p>
+      <div class="acoes-form">
+        <button type="button" class="btn btn-principal" id="btn-confirmar-importacao">Confirmar importação</button>
+        <button type="button" class="btn btn-neutro" id="btn-cancelar-importacao">Cancelar</button>
+      </div>
     </div>
 
     <div class="tabela-responsiva">

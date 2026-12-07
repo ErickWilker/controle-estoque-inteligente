@@ -111,6 +111,27 @@ tr.linha-parado td { background: var(--amarelo-fundo); }
 .positivo { color: var(--principal-escuro); font-weight: 700; }
 .negativo { color: var(--vermelho); font-weight: 700; }
 
+/* Importação de planilha */
+.importar-preview {
+  border: 2px dashed var(--principal); border-radius: 10px;
+  background: #f7faf8; padding: 16px; margin-bottom: 16px;
+}
+.importar-preview h3 { font-size: 1.02rem; margin: 0 0 8px; }
+.importar-resumo { font-size: .97rem; margin-bottom: 12px; }
+.importar-modos { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.importar-modos label {
+  flex-direction: row; align-items: flex-start; gap: 8px;
+  font-weight: 400; font-size: .93rem; cursor: pointer;
+  background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 10px 12px;
+}
+.importar-modos input[type="radio"] { width: auto; margin-top: 3px; flex: 0 0 auto; }
+.importar-erros {
+  background: var(--amarelo-fundo); border: 1px solid var(--amarelo); border-radius: 8px;
+  padding: 10px 14px; font-size: .9rem; margin-bottom: 12px;
+}
+.importar-erros ul { margin: 6px 0 0 18px; }
+.importar-nota { color: var(--suave); font-size: .85rem; }
+
 footer { text-align: center; color: var(--suave); font-size: .85rem; padding: 18px 12px 28px; }
 
 @media (max-width: 560px) {

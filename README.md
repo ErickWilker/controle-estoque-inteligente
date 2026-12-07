@@ -39,9 +39,48 @@ O app ataca as três dores na mesma tela: **quanto vale o estoque, o que vai fal
 - **Busca e filtros** por nome/código, categoria e status (OK, abaixo do mínimo, ruptura, parado).
 - **Movimentação rápida** — atualize a quantidade de um produto com um clique.
 - **Exportar em CSV** — abre direto no Excel/Google Planilhas.
+- **Importar planilha (CSV)** — o cliente traz o estoque que ele já tem de uma vez só, no mesmo formato da exportação (ver seção abaixo). Antes de gravar, o app mostra um resumo (quantos produtos são novos, quantos atualizam códigos já existentes) e deixa escolher **Mesclar** ou **Substituir tudo**. Linhas com erro são ignoradas e avisadas uma a uma, sem travar o restante.
+- **Planilha modelo para baixar** — um CSV com o cabeçalho certo e 2 linhas de exemplo, para o cliente montar a planilha dele em cima.
 - **Dados de demonstração realistas** (16 produtos de distribuidora/autopeças) já carregados, com botão para **apagar os exemplos e começar do zero** com os produtos reais da empresa.
 - **Responsivo** — funciona no celular, no balcão ou no computador do escritório.
 - **Dados persistentes** — salvou, fechou, abriu de novo: está tudo lá (localStorage).
+
+---
+
+## Importar a planilha de estoque do cliente
+
+O cliente quase sempre já tem o estoque numa planilha. Em vez de cadastrar produto por produto, ele adapta a planilha dele ao formato do app e importa tudo de uma vez.
+
+**O formato é um só** — o mesmo da exportação do app e da planilha modelo:
+
+| Coluna | Conteúdo | Obrigatória? |
+|---|---|---|
+| Nome | Nome do produto | Sim |
+| Código | Código do produto (é por ele que o app reconhece o que já existe) | Não, mas recomendado |
+| Categoria | Categoria do produto | Não (vazia vira "Outros") |
+| Custo (R$) | Custo unitário — aceita `1.234,56`, `1234,56` ou `1234.56` | Sim |
+| Preço de venda (R$) | Preço de venda unitário | Sim |
+| Quantidade | Quantidade em estoque (inteiro, sem negativo) | Sim |
+| Estoque mínimo | Estoque mínimo (inteiro, sem negativo) | Sim |
+| Valor em estoque (R$) | **Ignorada na importação** — o app recalcula (quantidade × custo) | — |
+| Última movimentação | Data no formato `DD/MM/AAAA` (vazia = hoje) | Não |
+| Status | **Ignorada na importação** — o app recalcula pelo estoque e pela data | — |
+
+**Passo a passo para o cliente:**
+
+1. Clique em **"📄 Baixar planilha modelo"** e abra o arquivo `modelo-estoque.csv` no Excel ou no Google Planilhas.
+2. Apague as 2 linhas de exemplo e cole os produtos dele nas mesmas colunas, **sem mudar o cabeçalho nem a ordem das colunas**.
+3. Salve/baixe de volta como **CSV** (no Excel: *Salvar como → CSV UTF-8*; no Google Planilhas: *Arquivo → Fazer download → CSV*).
+4. No app, clique em **"⬆️ Importar planilha (CSV)"** e escolha o arquivo.
+5. Confira o resumo: quantos produtos serão importados, quantos são **novos** e quantos têm **código já cadastrado**.
+6. Escolha o modo e confirme:
+   - **Mesclar** — produto com código já existente tem os dados **atualizados** pela planilha; código novo é **adicionado**; o que não está na planilha continua como está. É o modo certo para atualizar preços e quantidades.
+   - **Substituir tudo** — a lista atual é apagada e fica só o que veio na planilha. É o modo certo para a primeira carga ou para corrigir a lista inteira.
+7. Se alguma linha tiver erro (número inválido, nome vazio, data errada), ela é **ignorada e listada** no aviso ("linha 5 — custo inválido", por exemplo) — as demais importam normalmente.
+
+**Atalho prático:** o arquivo que o app **exporta** pode ser editado no Excel e **reimportado** sem nenhuma conversão — exportar, ajustar preços/quantidades na planilha e importar de volta no modo Mesclar é a forma mais rápida de atualizar o estoque em massa.
+
+> Dicas: o separador pode ser `;` ou `,` (o app detecta sozinho). Produtos sem código sempre entram como novos — para atualizar um produto existente na mesclagem, o **código precisa ser igual** ao já cadastrado.
 
 ---
 
@@ -78,7 +117,7 @@ Escolha um produto qualquer, peça para ele contar na prateleira e digite a cont
 |---|---|
 | `index.html` | Estrutura da página |
 | `style.css` | Visual (responsivo, alertas em vermelho/amarelo) |
-| `app.js` | Toda a lógica: cadastro, painel, inventário, CSV, localStorage |
+| `app.js` | Toda a lógica: cadastro, painel, inventário, importação/exportação CSV, localStorage |
 | `README.md` | Este arquivo |
 
 ## Observações técnicas
