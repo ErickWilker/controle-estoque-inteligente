@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Estoque Inteligente</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo">
+  <div>
+    <h1>📦 Controle de Estoque Inteligente</h1>
+    <p class="subtitulo">Saiba quanto dinheiro está parado, o que vai faltar e o que está sumindo do seu estoque.</p>
+  </div>
+</header>
+
+<main>
+  <!-- PAINEL -->
+  <section class="painel" aria-label="Painel de indicadores">
+    <div class="card">
+      <span class="card-rotulo">Valor total em estoque (custo)</span>
+      <strong class="card-valor" id="kpi-valor-total">R$ 0,00</strong>
+      <span class="card-detalhe" id="kpi-total-itens">0 produtos cadastrados</span>
+    </div>
+    <div class="card card-alerta">
+      <span class="card-rotulo">⚠️ Ruptura / abaixo do mínimo</span>
+      <strong class="card-valor" id="kpi-ruptura">0</strong>
+      <span class="card-detalhe" id="kpi-ruptura-detalhe">Nenhum item em alerta</span>
+    </div>
+    <div class="card card-parado">
+      <span class="card-rotulo">🕐 Parado há +30 dias</span>
+      <strong class="card-valor" id="kpi-parado-valor">R$ 0,00</strong>
+      <span class="card-detalhe" id="kpi-parado-detalhe">0 produtos sem movimentação</span>
+    </div>
+    <div class="card card-divergencia">
+      <span class="card-rotulo">🔍 Perda por divergência (inventário)</span>
+      <strong class="card-valor" id="kpi-divergencia">R$ 0,00</strong>
+      <span class="card-detalhe" id="kpi-divergencia-detalhe">0 contagens registradas</span>
+    </div>
+  </section>
+
+  <!-- FORMULÁRIO -->
+  <section class="bloco">
+    <h2 id="form-titulo">➕ Cadastrar produto</h2>
+    <form id="form-produto" autocomplete="off">
+      <input type="hidden" id="f-id">
+      <div class="grade-form">
+        <label>Nome do produto *
+          <input type="text" id="f-nome" required placeholder="Ex.: Óleo lubrificante 15W40 1L">
+        </label>
+        <label>Código
+          <input type="text" id="f-codigo" placeholder="Ex.: OLE-001">
+        </label>
+        <label>Categoria
+          <select id="f-categoria">
+            <option value="Lubrificantes">Lubrificantes</option>
+            <option value="Filtros">Filtros</option>
+            <option value="Baterias">Baterias</option>
+            <option value="Peças">Peças</option>
+            <option value="Embalagens">Embalagens</option>
+            <option value="Limpeza e Higiene">Limpeza e Higiene</option>
+            <option value="Alimentos e Bebidas">Alimentos e Bebidas</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </label>
+        <label>Custo (R$) *
+          <input type="number" id="f-custo" required min="0" step="0.01" placeholder="0,00">
+        </label>
+        <label>Preço de venda (R$) *
+          <input type="number" id="f-preco" required min="0" step="0.01" placeholder="0,00">
+        </label>
+        <label>Quantidade em estoque *
+          <input type="number" id="f-quantidade" required min="0" step="1" placeholder="0">
+        </label>
+        <label>Estoque mínimo *
+          <input type="number" id="f-minimo" required min="0" step="1" placeholder="0">
+        </label>
+        <label>Última movimentação
+          <input type="date" id="f-ultima">
+        </label>
+      </div>
+      <div class="acoes-form">
+        <button type="submit" class="btn btn-principal" id="btn-salvar">Salvar produto</button>
+        <button type="button" class="btn btn-neutro" id="btn-cancelar-edicao" hidden>Cancelar edição</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- BUSCA / FILTROS / AÇÕES -->
+  <section class="bloco">
+    <h2>📋 Produtos</h2>
+    <div class="barra-ferramentas">
+      <input type="search" id="busca" placeholder="🔎 Buscar por nome ou código...">
+      <select id="filtro-categoria" aria-label="Filtrar por categoria">
+        <option value="">Todas as categorias</option>
+      </select>
+      <select id="filtro-status" aria-label="Filtrar por status">
+        <option value="">Todos os status</option>
+        <option value="ok">OK</option>
+        <option value="baixo">Abaixo do mínimo</option>
+        <option value="ruptura">Em ruptura (zerado)</option>
+        <option value="parado">Parado há +30 dias</option>
+      </select>
+      <button type="button" class="btn btn-neutro" id="btn-exportar">⬇️ Exportar CSV</button>
+      <button type="button" class="btn btn-perigo" id="btn-apagar-exemplo">🗑️ Apagar dados de exemplo</button>
+    </div>
+
+    <div class="tabela-responsiva">
+      <table>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Categoria</th>
+            <th>Custo</th>
+            <th>Venda</th>
+            <th>Estoque</th>
+            <th>Mín.</th>
+            <th>Valor parado</th>
+            <th>Últ. movimentação</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-produtos"></tbody>
+      </table>
+      <p id="lista-vazia" class="vazio" hidden>Nenhum produto encontrado com esses filtros.</p>
+    </div>
+  </section>
+
+  <!-- INVENTÁRIO -->
+  <section class="bloco">
+    <h2>🔍 Modo inventário — divergência</h2>
+    <p class="explicacao">Conte o produto na prateleira, digite a quantidade física e descubra na hora quanto está sumindo — e quanto isso custa.</p>
+    <form id="form-inventario" autocomplete="off">
+      <div class="grade-form grade-inventario">
+        <label>Produto
+          <select id="inv-produto" required></select>
+        </label>
+        <label>Quantidade contada (física) *
+          <input type="number" id="inv-contagem" required min="0" step="1" placeholder="0">
+        </label>
+        <div class="inv-botao">
+          <button type="submit" class="btn btn-principal">Registrar contagem</button>
+        </div>
+      </div>
+    </form>
+    <div id="inv-resultado" class="inv-resultado" hidden></div>
+
+    <h3>Histórico de contagens</h3>
+    <div class="tabela-responsiva">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Produto</th>
+            <th>Sistema</th>
+            <th>Contado</th>
+            <th>Diferença</th>
+            <th>Perda / sobra (R$)</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-historico"></tbody>
+      </table>
+      <p id="historico-vazio" class="vazio">Nenhuma contagem registrada ainda.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Controle de Estoque Inteligente — funciona 100% offline, seus dados ficam salvos neste aparelho/navegador.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
